@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: carros-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./carros.db:/app/carros.db   # persist SQLite between restarts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Optional: swap SQLite for PostgreSQL ──────────────────────────────────
+  # Uncomment the block below and update DATABASE_URL in .env to:
+  # postgresql+asyncpg://carros:carros@db:5432/carros
+  #
+  # db:
+  #   image: postgres:16-alpine
+  #   container_name: carros-db
+  #   environment:
+  #     POSTGRES_USER: carros
+  #     POSTGRES_PASSWORD: carros
+  #     POSTGRES_DB: carros
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #
+  # volumes:
+  #   pgdata:
